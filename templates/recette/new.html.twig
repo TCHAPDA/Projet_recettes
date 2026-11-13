@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="container mt-4">
+        <h1>Créer une nouvelle recette</h1>
+        <p class="text-muted">Veuillez sélectionner exactement 3 ingrédients dans la liste.</p>
+
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <button type="submit" class="btn btn-primary mt-3">Enregistrer la recette</button>
+        {{ form_end(form) }}
+
+        <a href="{{ path('app_recette') }}" class="btn btn-secondary mt-2">Retour à la liste</a>
+    </div>
+{% endblock %}

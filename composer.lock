@@ -6014,7 +6014,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-13T14:28:57+00:00"
+            "time": "2026-10-13T14:28:57+00:00",
+            "published-time": "2026-10-14T06:43:43+00:00"
         },
         {
             "name": "symfony/security-core",
@@ -10380,5 +10381,5 @@
         "ext-iconv": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

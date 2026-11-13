@@ -17,6 +17,8 @@ use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\Request;
 use App\Repository\RecetteRepository;
+use App\Entity\Recette;
+use App\Form\RecetteType;
 
 final class IngredientController extends AbstractController
 {
@@ -445,5 +447,25 @@ final class IngredientController extends AbstractController
         return $this->render('recette/index.html.twig',[
             'recettes' => $recettes,
         ]);
+    }
+
+    #[Route('/recette/new', name: 'app_recette_new')]
+    public function createrecette(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $recette = new Recette();
+        $form = $this->createForm(RecetteType::class, $recette);
+        $form -> handleRequest($request);
+
+        if($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($recette);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_recette');
+        }
+
+        return $this->render('recette/new.html.twig', [
+            'form' => $form->createView(),
+        ]);
+
     }
 }

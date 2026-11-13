@@ -44,7 +44,7 @@ class Recette
     private ?float $prix = null;
 
     #[ORM\Column]
-    #[Assert\Range(min: 0, max: 5, message: "La difficulté doit être comprise entre 0 et 5.")]
+    #[Assert\Range(min: 0, max: 5)]
     private ?int $difficulte = null;
 
     /**
@@ -94,12 +94,12 @@ class Recette
         return $this;
     }
 
-    public function getCreateAt(): ?\DateTimeImmutable
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
-        return $this->createAt;
+        return $this->createdAt;
     }
 
-    public function setCreateAt(\DateTimeImmutable $createAt): static
+    public function setCreatedAt(\DateTimeImmutable $createAt): static
     {
         $this->createAt = $createAt;
 
