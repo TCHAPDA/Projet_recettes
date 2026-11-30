@@ -18,11 +18,28 @@ class RegistrationController extends AbstractController
     #[Route('/register', name: 'app_register')]
     public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, Security $security, EntityManagerInterface $entityManager): Response
     {
+
+        // dump('DUMP : ' . $request->getMethod());
         $user = new User();
         $form = $this->createForm(RegistrationFormType::class, $user);
         $form->handleRequest($request);
+        
+        // if ($form->isSubmitted() ) {
+        //     dd ("isSumitted");
+            
+        // }
+
+        // if ($form->isSubmitted() && !$form->isValid()) {
+        //     dd ("notValid");
+        // }
+
+        // if ($form->isSubmitted() && !$form->isValid()) {
+        //     dd ("ok");
+        //     dd($form->getErrors(true, true));
+        // }
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // dd("valid");
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
 
@@ -31,6 +48,8 @@ class RegistrationController extends AbstractController
 
             $entityManager->persist($user);
             $entityManager->flush();
+
+            // dd('INSERE EN BASE', $user);
 
             // do anything else you need here, like send an email
 
