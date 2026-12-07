@@ -26,8 +26,15 @@ class Ingredient
     #[ORM\Column]
     private ?float $price = null;
 
+    #
+    #[ORM\Column(length: 150)]
+    private ?string $slug = null;
+
     #[ORM\Column]
     private ?\DateTimeImmutable $creatdAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $updatedAt = null;
 
     /**
      * @var Collection<int, Recette>
@@ -64,6 +71,18 @@ class Ingredient
         return $this;
     }
 
+    public function getSlug(): ?string
+    {
+        return $this->slug;
+    }
+
+    public function setSlug(string $slug): static
+    {
+        $this->slug = $slug;
+
+        return $this;
+    }
+
     public function getCreatdAt(): ?\DateTimeImmutable
     {
         return $this->creatdAt;
@@ -75,9 +94,21 @@ class Ingredient
 
         return $this;
     }
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
+    {
+        $this->updatedAt = $updatedAt;
+
+        return $this;
+    }
     //ce constructeur permet d'assigner une date de creation a creatAd a chaque fois qu'on cree un ingredient
     public function __construct() {
         $this->creatdAt = new \DateTimeImmutable();
+        $this->updatedAt = new \DateTimeImmutable();
         $this->recettes = new ArrayCollection();
     }
 

@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
 use App\Repository\RecetteRepository;
 use App\Entity\Recette;
 use App\Form\RecetteType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class IngredientController extends AbstractController
 {
@@ -90,6 +91,7 @@ final class IngredientController extends AbstractController
     }
 
     #[Route('/ingredient/create', name: 'ingredient.create', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
     public function create(): response
     {
         //instanciation de l'entité
@@ -320,6 +322,7 @@ final class IngredientController extends AbstractController
 
     //mission 16 le CRUD
     #[Route('/ingredient/edit/{id}', name: 'ingredient.edit', methods: ['GET', 'PUT', 'POST'])]
+    #[IsGranted('ROLE_USER')]
     public function edit(
         int $id,
         IngredientRepository $repository,
@@ -359,6 +362,7 @@ final class IngredientController extends AbstractController
 
     //mission 17 supprsion
     #[Route('/ingredient/delete/{id}', name: 'ingredient.delete', methods: ['DELETE'])]
+    #[IsGranted('ROLE_USER')]
     public function delete (
         int $id,
         IngredientRepository $repository,
@@ -413,6 +417,28 @@ final class IngredientController extends AbstractController
 
         return $this->render('ingredient/index.html.twig', [
             'ingredients' => $ingredients,
+        ]);
+    }
+
+    #[Route('/ingredient/by_slug/{slug}', name: 'ingredient.show_by_slug', methods: ['GET'])]
+    public function show_by_slug(string $slug, IngredientRepository $ingredientRepository): Response
+    {
+        $ingredient = $ingredientRepository->findOneBy(['slug' => $slug]);
+
+        if (!$ingredient) {
+            throw $this->createNotFoundException('Aucun ingrédient trouvé pour ce slug.');
+        }
+
+        return $this->render('ingredient/show.html.twig', [
+            'ingredient' => $ingredient,
+        ]);
+    }
+
+    #[Route('/ingredient/{id}', name: 'ingredient.show', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function show(Ingredient $ingredient): Response
+    {
+        return $this->render('ingredient/show.html.twig', [
+            'ingredient' => $ingredient,
         ]);
     }
 

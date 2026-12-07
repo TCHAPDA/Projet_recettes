@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ ingredient.name }} - Détail ingrédient{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1 class="mb-3">{{ ingredient.name }}</h1>
+
+    <ul class="list-group mb-4">
+        <li class="list-group-item"><strong>ID :</strong> {{ ingredient.id }}</li>
+        <li class="list-group-item"><strong>Nom :</strong> {{ ingredient.name }}</li>
+        <li class="list-group-item"><strong>Slug :</strong> {{ ingredient.slug }}</li>
+        <li class="list-group-item"><strong>Prix :</strong> {{ ingredient.price }} €</li>
+        {% if ingredient.updatedAt %}
+            <li class="list-group-item"><strong>Dernière modification :</strong> {{ ingredient.updatedAt|date('d/m/Y H:i') }}</li>
+        {% endif %}
+    </ul>
+
+    <a href="{{ path('app_ingredient') }}" class="btn btn-secondary">Retour à la liste</a>
+</div>
+{% endblock %}
