@@ -2,13 +2,24 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\RangeFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Metadata\ApiResource;
 use App\Repository\IngredientRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: IngredientRepository::class)]
+#[ApiResource(
+    normalizationContext: ['groups' => ['ingredient:read']],
+    denormalizationContext: ['groups' => ['ingredient:write']],
+)]
+#[ApiFilter(SearchFilter::class, properties: ['name' => 'partial'])]
+#[ApiFilter(RangeFilter::class, properties: ['price'])]
 class Ingredient
 {
     #[ORM\Id]
@@ -16,18 +27,19 @@ class Ingredient
     #[ORM\Column]
     private ?int $id = null;
 
-    #[Assert\NotBlank(message: 'Le nom de l\'ingredient est obligatoire')]
+    #[Assert\NotBlank(message: "Le nom de l'ingredient est obligatoire")]
     #[Assert\Length(min: 2, max: 50)]
     #[ORM\Column(length: 50)]
+    #[Groups(['ingredient:read'])]
     private ?string $name = null;
 
     #[Assert\Positive(message: 'Le prix doit être strictement supérieur à 0.')]
     #[Assert\Range(min: 2, max: 200)]
     #[ORM\Column]
+    #[Groups(['ingredient:read', 'ingredient:write'])]
     private ?float $price = null;
 
-    #
-    #[ORM\Column(length: 150)]
+    #[ORM\Column(length: 150, nullable: true)]
     private ?string $slug = null;
 
     #[ORM\Column]
@@ -41,6 +53,13 @@ class Ingredient
      */
     #[ORM\ManyToMany(targetEntity: Recette::class, mappedBy: 'ingredients')]
     private Collection $recettes;
+
+    public function __construct()
+    {
+        $this->creatdAt = new \DateTimeImmutable();
+        $this->updatedAt = new \DateTimeImmutable();
+        $this->recettes = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -76,7 +95,7 @@ class Ingredient
         return $this->slug;
     }
 
-    public function setSlug(string $slug): static
+    public function setSlug(?string $slug): static
     {
         $this->slug = $slug;
 
@@ -94,6 +113,7 @@ class Ingredient
 
         return $this;
     }
+
     public function getUpdatedAt(): ?\DateTimeImmutable
     {
         return $this->updatedAt;
@@ -104,12 +124,6 @@ class Ingredient
         $this->updatedAt = $updatedAt;
 
         return $this;
-    }
-    //ce constructeur permet d'assigner une date de creation a creatAd a chaque fois qu'on cree un ingredient
-    public function __construct() {
-        $this->creatdAt = new \DateTimeImmutable();
-        $this->updatedAt = new \DateTimeImmutable();
-        $this->recettes = new ArrayCollection();
     }
 
     /**

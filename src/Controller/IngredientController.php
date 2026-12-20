@@ -20,15 +20,18 @@ use App\Repository\RecetteRepository;
 use App\Entity\Recette;
 use App\Form\RecetteType;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Psr\Log\LoggerInterface;
 
 final class IngredientController extends AbstractController
 {
     #[Route('/ingredient', name: 'app_ingredient')]
-    public function index(IngredientRepository $repository): Response
+    public function index(IngredientRepository $repository, LoggerInterface $logger): Response
     {
 
         // On récupère tous les ingrédients en BDD grâce au repository
         $ingredients = $repository->findAll();
+
+        $logger->info('AFFICHAGE DE TOUS LES INGREDIENTS');
 
         return $this->render('ingredient/index.html.twig', [
             'ingredients' => $ingredients,
@@ -280,8 +283,11 @@ final class IngredientController extends AbstractController
 
     //mission 15
     #[Route('/ingredient/create_and_store_v3', name: 'ingredient.create_and_store_v3', methods: ['GET','POST'])]
-    public function create_and_store_v3(Request $request, EntityManagerInterface $entity_manager): Response
-    {
+    public function create_and_store_v3(
+        Request $request, 
+        EntityManagerInterface $entity_manager,
+        LoggerInterface $logger
+    ): Response {
         //instanciation de l'objet ingredient
         $ingredient = new Ingredient();
 
@@ -307,6 +313,8 @@ final class IngredientController extends AbstractController
             // Persistance et enregistrement en BDD
             $entity_manager->persist($ingredient);
             $entity_manager->flush();
+
+            $logger->info("CREATION D'UN NOUVEL INGREDIENT");
 
             // 9. Ajout du message flash
             $this->addFlash('success', 'Votre ingrédient a bien été créé avec succès !');
@@ -493,5 +501,15 @@ final class IngredientController extends AbstractController
             'form' => $form->createView(),
         ]);
 
+    }
+
+    #[Route('/ingredient/tomates', name: 'ingredient.tomates', methods: ['GET'])]
+    public function tomates(IngredientRepository $repository): Response
+    {
+        $tomates = $repository->find_ingredient_tom();
+
+        return $this->render('ingredient/index.html.twig', [
+        'ingredients' => $tomates,
+        ]);
     }
 }

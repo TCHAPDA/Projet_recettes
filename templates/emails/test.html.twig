@@ -1,0 +1,5 @@
+<h1>Bonjour {{ prenom }} {{ nom }}</h1>
+<p>{{ message ?? 'Ceci est un email de test envoyé via SendMailService.' }}</p>
+{% if userEmail is defined and userEmail %}
+    <p>Email : <strong>{{ userEmail }}</strong></p>
+{% endif %}

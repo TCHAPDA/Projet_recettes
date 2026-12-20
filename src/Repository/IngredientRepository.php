@@ -5,15 +5,19 @@ namespace App\Repository;
 use App\Entity\Ingredient;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Psr\Log\LoggerInterface;
 
 /**
  * @extends ServiceEntityRepository<Ingredient>
  */
 class IngredientRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    private LoggerInterface $logger;
+
+    public function __construct(ManagerRegistry $registry, LoggerInterface $logger)
     {
         parent::__construct($registry, Ingredient::class);
+        $this->logger = $logger;
     }
 
     //    /**
@@ -110,7 +114,15 @@ class IngredientRepository extends ServiceEntityRepository
             'SELECT i FROM App\Entity\Ingredient i WHERE i.price < :price ORDER BY i.price ASC'
         )->setParameter('price', $maxPrice);
 
-    return $query->getResult();
-}
+        return $query->getResult();
+    }
+
+    public function find_ingredient_tom(): array
+    {
+        $this->logger->info('APPEL DE find_ingredient_tom');
+        $this->logger->error('ERREUR DANS find_ingredient_tom');
+
+    return $this->find_ingredient_tomato_dql();
+    }
 
 }

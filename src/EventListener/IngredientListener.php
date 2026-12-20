@@ -12,10 +12,21 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 #[AsEntityListener(event: Events::preUpdate, entity: Ingredient::class)]
 class IngredientListener
 {
+    // public function __construct(
+    //     private SluggerInterface $slugger,
+    //     private EntityManagerInterface $entityManager
+    // ) {
+    // }
+
+    private SluggerInterface $slugger;
+    private ?EntityManagerInterface $entityManager;
+
     public function __construct(
-        private SluggerInterface $slugger,
-        private EntityManagerInterface $entityManager
-    ) {
+        SluggerInterface $slugger,
+        ?EntityManagerInterface $entityManager = null
+    ){
+        $this->slugger = $slugger;
+        $this->entityManager = $entityManager;
     }
 
     public function prePersist(Ingredient $ingredient): void
@@ -28,8 +39,10 @@ class IngredientListener
         $ingredient->setUpdatedAt(new \DateTimeImmutable());
         $this->updateSlug($ingredient);
 
-        $metadata = $this->entityManager->getClassMetadata(Ingredient::class);
-        $this->entityManager->getUnitOfWork()->recomputeSingleEntityChangeSet($metadata, $ingredient);
+        if ($this->entityManager) {
+            $metadata = $this->entityManager->getClassMetadata(Ingredient::class);
+            $this->entityManager->getUnitOfWork()->recomputeSingleEntityChangeSet($metadata, $ingredient);
+        }
     }
 
     private function updateSlug(Ingredient $ingredient): void
